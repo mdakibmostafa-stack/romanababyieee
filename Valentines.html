@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Romana 💌</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Special+Elite&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #1a0a0e;
+            --paper-color: #fdf8f0;
+            --ink-color: #2b2d42;
+            --accent: #e63946;
+            --accent-dark: #c1121f;
+            --gold: #d4a574;
+            --pink-light: #ffccd5;
+            --btn-yes: #e63946;
+            --btn-no: #8d99ae;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: radial-gradient(ellipse at 30% 20%, #2d0a1e 0%, #1a0a0e 50%, #0d0208 100%);
+            font-family: 'Playfair Display', serif;
+            overflow: hidden;
+        }
+
+        /* ═══════════════════════════════════════════
+           CANVAS FOR PARTICLE ANIMATIONS
+        ═══════════════════════════════════════════ */
+        #particleCanvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ═══════════════════════════════════════════
+           FLOATING HEARTS BACKGROUND
+        ═══════════════════════════════════════════ */
+        .floating-hearts {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        .floating-heart {
+            position: absolute;
+            font-size: 1.5rem;
+            opacity: 0;
+            animation: floatUp linear infinite;
+            filter: blur(0.5px);
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) translateX(0) rotate(0deg) scale(0.5); opacity: 0; }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.3; }
+            100% { transform: translateY(-10vh) translateX(80px) rotate(360deg) scale(1.2); opacity: 0; }
+        }
+
+        /* ═══════════════════════════════════════════
+           GLOWING ORB LIGHTS
+        ═══════════════════════════════════════════ */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: 0;
+            animation: orbPulse 6s ease-in-out infinite alternate;
+        }
+        .orb-1 { width: 300px; height: 300px; background: rgba(230, 57, 70, 0.15); top: 10%; left: 10%; animation-delay: 0s; }
+        .orb-2 { width: 250px; height: 250px; background: rgba(212, 165, 116, 0.1); bottom: 15%; right: 10%; animation-delay: 2s; }
+        .orb-3 { width: 200px; height: 200px; background: rgba(255, 204, 213, 0.08); top: 50%; left: 60%; animation-delay: 4s; }
+
+        @keyframes orbPulse {
+            0% { transform: scale(1) translate(0, 0); }
+            100% { transform: scale(1.3) translate(30px, -20px); }
+        }
+
+        /* ═══════════════════════════════════════════
+           SPARKLE DOTS
+        ═══════════════════════════════════════════ */
+        .sparkle {
+            position: fixed;
+            width: 3px; height: 3px;
+            background: white;
+            border-radius: 50%;
+            z-index: 1;
+            animation: sparkle 3s ease-in-out infinite;
+        }
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0); }
+            50% { opacity: 0.8; transform: scale(1); }
+        }
+
+        /* ═══════════════════════════════════════════
+           MAIN CARD
+        ═══════════════════════════════════════════ */
+        .card-container {
+            position: relative;
+            z-index: 10;
+            perspective: 1000px;
+        }
+
+        .card {
+            position: relative;
+            background: var(--paper-color);
+            width: 420px;
+            max-width: 92vw;
+            padding: 50px 40px 40px;
+            border-radius: 4px;
+            box-shadow:
+                0 25px 80px rgba(230, 57, 70, 0.3),
+                0 10px 30px rgba(0,0,0,0.4),
+                inset 0 0 80px rgba(0,0,0,0.02);
+            text-align: center;
+            transform: rotate(-0.5deg);
+            animation: cardFloat 6s ease-in-out infinite;
+            background-image:
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 31px,
+                    rgba(200, 180, 160, 0.15) 31px,
+                    rgba(200, 180, 160, 0.15) 32px
+                );
+            background-position: 0 55px;
+        }
+
+        @keyframes cardFloat {
+            0%, 100% { transform: rotate(-0.5deg) translateY(0); }
+            50% { transform: rotate(0.5deg) translateY(-8px); }
+        }
+
+        /* Torn paper top edge */
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -6px; left: -2px; right: -2px;
+            height: 12px;
+            background: var(--paper-color);
+            clip-path: polygon(
+                0% 100%, 2% 40%, 5% 80%, 8% 30%, 12% 70%, 15% 20%, 18% 60%, 22% 35%, 25% 75%,
+                28% 25%, 32% 65%, 35% 40%, 38% 80%, 42% 20%, 45% 55%, 48% 35%, 52% 70%,
+                55% 25%, 58% 60%, 62% 40%, 65% 75%, 68% 30%, 72% 65%, 75% 20%, 78% 55%,
+                82% 40%, 85% 70%, 88% 25%, 92% 60%, 95% 35%, 98% 70%, 100% 100%
+            );
+            z-index: 2;
+        }
+
+        /* Red margin line */
+        .card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 50px;
+            width: 2px; height: 100%;
+            background: rgba(230, 57, 70, 0.12);
+            border-radius: 1px;
+        }
+
+        /* Heart clip/seal */
+        .heart-seal {
+            position: absolute;
+            top: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 15;
+            font-size: 0;
+        }
+
+        .heart-seal-inner {
+            width: 50px; height: 50px;
+            background: linear-gradient(135deg, #e63946, #c1121f);
+            position: relative;
+            transform: rotate(-45deg);
+            border-radius: 4px;
+            box-shadow: 0 4px 20px rgba(230, 57, 70, 0.6);
+            animation: heartBeat 1.5s ease-in-out infinite;
+        }
+        .heart-seal-inner::before, .heart-seal-inner::after {
+            content: ''; position: absolute;
+            width: 50px; height: 50px;
+            background: linear-gradient(135deg, #e63946, #c1121f);
+            border-radius: 50%;
+        }
+        .heart-seal-inner::before { top: -25px; left: 0; }
+        .heart-seal-inner::after { top: 0; left: 25px; }
+
+        @keyframes heartBeat {
+            0%, 100% { transform: rotate(-45deg) scale(1); }
+            15% { transform: rotate(-45deg) scale(1.15); }
+            30% { transform: rotate(-45deg) scale(1); }
+            45% { transform: rotate(-45deg) scale(1.1); }
+            60% { transform: rotate(-45deg) scale(1); }
+        }
+
+        /* ═══════════════════════════════════════════
+           TYPOGRAPHY
+        ═══════════════════════════════════════════ */
+        h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3.2rem;
+            background: linear-gradient(135deg, #c1121f, #e63946, #d4a574);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            line-height: 1.2;
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.2); }
+        }
+
+        .subtitle {
+            font-size: 0.85rem;
+            color: var(--gold);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 25px;
+            font-weight: 400;
+        }
+
+        #question {
+            font-family: 'Special Elite', monospace;
+            font-size: 1.35rem;
+            color: var(--ink-color);
+            line-height: 1.5;
+            margin-bottom: 8px;
+            min-height: 2.5em;
+            transition: all 0.4s ease;
+        }
+
+        #sub-message {
+            font-size: 0.9rem;
+            color: #888;
+            font-style: italic;
+            margin-bottom: 25px;
+            min-height: 1.5em;
+            transition: all 0.3s ease;
+        }
+
+        /* ═══════════════════════════════════════════
+           BUTTON AREA
+        ═══════════════════════════════════════════ */
+        .button-area {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            padding: 20px 0 10px;
+            min-height: 80px;
+            overflow: visible;
+        }
+
+        .btn {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        #yesBtn {
+            background: linear-gradient(135deg, #e63946, #c1121f);
+            color: white;
+            padding: 14px 36px;
+            box-shadow:
+                0 4px 15px rgba(230, 57, 70, 0.4),
+                0 0 0 0 rgba(230, 57, 70, 0.3);
+            animation: yesPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes yesPulse {
+            0%, 100% { box-shadow: 0 4px 15px rgba(230, 57, 70, 0.4), 0 0 0 0 rgba(230, 57, 70, 0.3); }
+            50% { box-shadow: 0 6px 25px rgba(230, 57, 70, 0.5), 0 0 0 8px rgba(230, 57, 70, 0); }
+        }
+
+        #yesBtn:hover {
+            background: linear-gradient(135deg, #ff4d5e, #e63946);
+            transform: scale(1.08) !important;
+        }
+
+        #noBtn {
+            background: linear-gradient(135deg, #adb5bd, #8d99ae);
+            color: white;
+            padding: 14px 36px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        #noBtn:hover {
+            background: linear-gradient(135deg, #c4c9cf, #adb5bd);
+        }
+
+        /* ═══════════════════════════════════════════
+           PROGRESS DOTS
+        ═══════════════════════════════════════════ */
+        .progress-dots {
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 15px;
+            min-height: 12px;
+        }
+        .dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: #e0d6cc;
+            transition: all 0.4s ease;
+        }
+        .dot.active {
+            background: var(--accent);
+            box-shadow: 0 0 8px rgba(230, 57, 70, 0.5);
+            transform: scale(1.3);
+        }
+
+        /* ═══════════════════════════════════════════
+           SUCCESS STATE
+        ═══════════════════════════════════════════ */
+        .success-area {
+            display: none;
+            text-align: center;
+            animation: successIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes successIn {
+            from { opacity: 0; transform: scale(0.7) rotate(-5deg); }
+            to { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+
+        .success-area h1 {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+        }
+
+        .success-area p {
+            font-size: 1.2rem;
+            color: var(--ink-color);
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .success-emoji {
+            font-size: 5rem;
+            display: block;
+            margin: 15px 0;
+            animation: bounceHeart 1s ease-in-out infinite;
+        }
+
+        @keyframes bounceHeart {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.2); }
+            50% { transform: scale(1); }
+            75% { transform: scale(1.15); }
+        }
+
+        .success-gif {
+            width: 100%;
+            border-radius: 12px;
+            border: 4px solid var(--pink-light);
+            box-shadow: 0 8px 30px rgba(230, 57, 70, 0.3);
+            margin-top: 10px;
+        }
+
+        /* ═══════════════════════════════════════════
+           CONFETTI
+        ═══════════════════════════════════════════ */
+        .confetti-piece {
+            position: fixed;
+            z-index: 100;
+            pointer-events: none;
+            animation: confettiFall linear forwards;
+        }
+
+        @keyframes confettiFall {
+            0% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { opacity: 0; transform: translateY(100vh) rotate(var(--rot)) scale(0.5); }
+        }
+
+        /* ═══════════════════════════════════════════
+           RIBBON DECORATIONS
+        ═══════════════════════════════════════════ */
+        .ribbon-left, .ribbon-right {
+            position: absolute;
+            width: 30px;
+            height: 80px;
+            z-index: 0;
+            opacity: 0.7;
+        }
+
+        .ribbon-left {
+            top: 20px; left: -14px;
+            background: linear-gradient(180deg, #c1121f, #e63946);
+            clip-path: polygon(0 0, 100% 0, 100% 80%, 50% 100%, 0 80%);
+            transform: rotate(-3deg);
+        }
+        .ribbon-right {
+            top: 25px; right: -14px;
+            background: linear-gradient(180deg, #d4a574, #c1943e);
+            clip-path: polygon(0 0, 100% 0, 100% 80%, 50% 100%, 0 80%);
+            transform: rotate(3deg);
+        }
+
+        /* ═══════════════════════════════════════════
+           RESPONSIVE
+        ═══════════════════════════════════════════ */
+        @media (max-width: 480px) {
+            .card { padding: 45px 25px 30px; width: 340px; }
+            h1 { font-size: 2.6rem; }
+            #question { font-size: 1.15rem; }
+            .btn { font-size: 0.95rem; padding: 12px 28px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Particle Canvas -->
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- Ambient Orbs -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <!-- Floating Hearts -->
+    <div class="floating-hearts" id="floatingHearts"></div>
+
+    <!-- Sparkles -->
+    <div id="sparkles"></div>
+
+    <!-- Main Card -->
+    <div class="card-container">
+        <div class="card">
+            <div class="ribbon-left"></div>
+            <div class="ribbon-right"></div>
+
+            <div class="heart-seal">
+                <div class="heart-seal-inner"></div>
+            </div>
+
+            <div id="content-wrapper">
+                <h1>Hi Romana!</h1>
+                <div class="subtitle">a special question for you</div>
+                <p id="question">Will you be my Valentine? 💌</p>
+                <p id="sub-message"></p>
+
+                <div class="button-area" id="buttonArea">
+                    <button class="btn" id="yesBtn" onclick="handleYes()">Yes 💕</button>
+                    <button class="btn" id="noBtn" onclick="handleNo()">No</button>
+                </div>
+
+                <div class="progress-dots" id="progressDots"></div>
+            </div>
+
+            <div class="success-area" id="success">
+                <h1>Yay! 🎉</h1>
+                <span class="success-emoji">💖</span>
+                <p>I knew you'd say yes!<br><strong>See you on the 14th, my Valentine!</strong></p>
+                <img class="success-gif" src="https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExcXdnaTNteGZ2MnZoM25wOXZrNXE5dHdnb2dvMnJ1eG1ncjZpbW5haiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/MDJ9IbxxvDUQM/giphy.gif" alt="Happy Valentine's">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ══════════════════════════════════════════════════
+           CONFIGURATION
+        ══════════════════════════════════════════════════ */
+        const noMessages = [
+            { question: "Will you be my Valentine? 💌", sub: "" },
+            { question: "Are you really sure? 🥺", sub: "Think about it one more time..." },
+            { question: "But we'd have so much fun! 💕", sub: "Movies, food, laughter..." },
+            { question: "Please reconsider? 🌹", sub: "I even got you flowers (almost)!" },
+            { question: "I promise it'll be amazing! ✨", sub: "Best Valentine's Day ever!" },
+            { question: "You're breaking my heart... 💔", sub: "I might not recover from this." },
+            { question: "The YES button is calling you! 💖", sub: "Can you hear it? It says click me!" },
+            { question: "The YES button is calling you! 💖", sub: "Seriously, just click it already! 😭" },
+        ];
+
+        const totalSteps = 6;
+
+        /* ══════════════════════════════════════════════════
+           STATE
+        ══════════════════════════════════════════════════ */
+        let noClickCount = 0;
+        const yesBtn = document.getElementById("yesBtn");
+        const noBtn = document.getElementById("noBtn");
+        const questionEl = document.getElementById("question");
+        const subMessageEl = document.getElementById("sub-message");
+        const buttonArea = document.getElementById("buttonArea");
+        const progressDots = document.getElementById("progressDots");
+
+        // Create progress dots
+        for (let i = 0; i < totalSteps; i++) {
+            const dot = document.createElement('div');
+            dot.className = 'dot';
+            progressDots.appendChild(dot);
+        }
+
+        /* ══════════════════════════════════════════════════
+           NO BUTTON HANDLER
+        ══════════════════════════════════════════════════ */
+        function handleNo() {
+            noClickCount++;
+            const step = Math.min(noClickCount, noMessages.length - 1);
+
+            // Update text with smooth transition
+            questionEl.style.opacity = '0';
+            subMessageEl.style.opacity = '0';
+            setTimeout(() => {
+                questionEl.textContent = noMessages[step].question;
+                subMessageEl.textContent = noMessages[step].sub;
+                questionEl.style.opacity = '1';
+                subMessageEl.style.opacity = '1';
+            }, 200);
+
+            // Grow YES button (25% per click)
+            const yesScale = 1 + (noClickCount * 0.25);
+            yesBtn.style.transform = `scale(${yesScale})`;
+            yesBtn.style.zIndex = '20';
+
+            // Move NO button right & shrink it
+            const moveAmount = noClickCount * 65; // px to the right
+            const noScale = Math.max(1 - noClickCount * 0.1, 0.45);
+            const noOpacity = Math.max(1 - noClickCount * 0.08, 0.5);
+
+            noBtn.style.transform = `translateX(${moveAmount}px) scale(${noScale})`;
+            noBtn.style.opacity = noOpacity;
+
+            // After enough clicks, hide it off-screen
+            if (noClickCount >= 6) {
+                noBtn.style.transform = `translateX(${window.innerWidth}px) scale(0.3)`;
+                noBtn.style.opacity = '0';
+                noBtn.style.pointerEvents = 'none';
+            }
+
+            // Update progress dots
+            const dots = progressDots.querySelectorAll('.dot');
+            for (let i = 0; i < Math.min(noClickCount, dots.length); i++) {
+                dots[i].classList.add('active');
+            }
+
+            // Shake the card a bit
+            const card = document.querySelector('.card');
+            card.style.animation = 'none';
+            card.offsetHeight; // reflow
+            card.style.animation = 'shake 0.5s ease, cardFloat 6s ease-in-out infinite 0.5s';
+
+            // Emit sad particles from the no button
+            emitSadParticles();
+        }
+
+        /* ══════════════════════════════════════════════════
+           YES BUTTON HANDLER
+        ══════════════════════════════════════════════════ */
+        function handleYes() {
+            // Hide no button
+            noBtn.style.display = 'none';
+
+            // Flash effect
+            const flash = document.createElement('div');
+            flash.style.cssText = `
+                position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+                background: rgba(255,255,255,0.8); z-index: 50;
+                animation: flashOut 0.6s ease forwards;
+            `;
+            document.body.appendChild(flash);
+
+            setTimeout(() => {
+                document.getElementById("content-wrapper").style.display = "none";
+                document.getElementById("success").style.display = "block";
+                flash.remove();
+                launchConfetti();
+                launchFireworks();
+            }, 300);
+        }
+
+        /* ══════════════════════════════════════════════════
+           CONFETTI
+        ══════════════════════════════════════════════════ */
+        function launchConfetti() {
+            const colors = ['#e63946','#d4a574','#ffccd5','#ffd700','#ff6b81','#c1121f','#fff'];
+            const shapes = ['circle','rect','heart'];
+
+            for (let w = 0; w < 4; w++) {
+                setTimeout(() => {
+                    for (let i = 0; i < 50; i++) {
+                        setTimeout(() => createConfettiPiece(colors, shapes), i * 20);
+                    }
+                }, w * 400);
+            }
+        }
+
+        function createConfettiPiece(colors, shapes) {
+            const el = document.createElement('div');
+            el.className = 'confetti-piece';
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const shape = shapes[Math.floor(Math.random() * shapes.length)];
+            const size = Math.random() * 10 + 6;
+            const startX = Math.random() * window.innerWidth;
+            const startY = -20;
+            const rot = Math.random() * 1080;
+            const duration = Math.random() * 3 + 2;
+            const drift = (Math.random() - 0.5) * 200;
+
+            el.style.left = startX + 'px';
+            el.style.top = startY + 'px';
+            el.style.setProperty('--rot', rot + 'deg');
+            el.style.animationDuration = duration + 's';
+
+            if (shape === 'circle') {
+                el.style.width = size + 'px';
+                el.style.height = size + 'px';
+                el.style.borderRadius = '50%';
+                el.style.background = color;
+            } else if (shape === 'rect') {
+                el.style.width = size + 'px';
+                el.style.height = size * 0.6 + 'px';
+                el.style.background = color;
+                el.style.borderRadius = '2px';
+            } else {
+                el.innerHTML = '❤';
+                el.style.fontSize = size + 'px';
+                el.style.color = color;
+            }
+
+            el.style.transform = `translateX(${drift}px)`;
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), duration * 1000 + 100);
+        }
+
+        /* ══════════════════════════════════════════════════
+           FIREWORKS (canvas bursts)
+        ══════════════════════════════════════════════════ */
+        function launchFireworks() {
+            for (let i = 0; i < 8; i++) {
+                setTimeout(() => {
+                    createFireworkBurst(
+                        Math.random() * window.innerWidth,
+                        Math.random() * window.innerHeight * 0.5
+                    );
+                }, i * 500);
+            }
+        }
+
+        function createFireworkBurst(x, y) {
+            const colors = ['#e63946','#ffd700','#ffccd5','#d4a574','#ff6b81'];
+            const count = 30;
+            for (let i = 0; i < count; i++) {
+                const spark = document.createElement('div');
+                const angle = (Math.PI * 2 / count) * i;
+                const velocity = 60 + Math.random() * 80;
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                const size = Math.random() * 4 + 2;
+
+                spark.style.cssText = `
+                    position: fixed; left: ${x}px; top: ${y}px;
+                    width: ${size}px; height: ${size}px;
+                    background: ${color}; border-radius: 50%;
+                    z-index: 100; pointer-events: none;
+                    box-shadow: 0 0 6px ${color};
+                    transition: all 1s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+                `;
+                document.body.appendChild(spark);
+
+                requestAnimationFrame(() => {
+                    spark.style.left = x + Math.cos(angle) * velocity + 'px';
+                    spark.style.top = y + Math.sin(angle) * velocity + 40 + 'px';
+                    spark.style.opacity = '0';
+                    spark.style.transform = `scale(0)`;
+                });
+
+                setTimeout(() => spark.remove(), 1200);
+            }
+        }
+
+        /* ══════════════════════════════════════════════════
+           SAD PARTICLES (when clicking No)
+        ══════════════════════════════════════════════════ */
+        function emitSadParticles() {
+            const rect = noBtn.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+
+            for (let i = 0; i < 8; i++) {
+                const p = document.createElement('div');
+                p.textContent = '💔';
+                p.style.cssText = `
+                    position: fixed; left: ${cx}px; top: ${cy}px;
+                    font-size: 1rem; z-index: 100; pointer-events: none;
+                    transition: all 0.8s ease-out;
+                `;
+                document.body.appendChild(p);
+                requestAnimationFrame(() => {
+                    p.style.left = cx + (Math.random() - 0.5) * 120 + 'px';
+                    p.style.top = cy - Math.random() * 80 - 20 + 'px';
+                    p.style.opacity = '0';
+                    p.style.transform = 'scale(0.3)';
+                });
+                setTimeout(() => p.remove(), 900);
+            }
+        }
+
+        /* ══════════════════════════════════════════════════
+           PARTICLE CANVAS (ambient floating particles)
+        ══════════════════════════════════════════════════ */
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = (Math.random() - 0.5) * 0.5;
+                this.speedY = (Math.random() - 0.5) * 0.5;
+                this.opacity = Math.random() * 0.5 + 0.1;
+                this.hue = Math.random() > 0.5 ? 0 : 30;
+                this.pulse = Math.random() * Math.PI * 2;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                this.pulse += 0.02;
+                if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
+                    this.reset();
+                }
+            }
+            draw() {
+                const o = this.opacity * (0.5 + 0.5 * Math.sin(this.pulse));
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `hsla(${this.hue}, 80%, 70%, ${o})`;
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 80; i++) particles.push(new Particle());
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw connections
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 120) {
+                        ctx.beginPath();
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = `rgba(230, 57, 70, ${0.05 * (1 - dist / 120)})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            particles.forEach(p => { p.update(); p.draw(); });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        /* ══════════════════════════════════════════════════
+           FLOATING HEARTS
+        ══════════════════════════════════════════════════ */
+        const heartsContainer = document.getElementById('floatingHearts');
+        const heartEmojis = ['💕','💗','💖','💘','❤️','🩷','🤍'];
+
+        function createFloatingHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'floating-heart';
+            heart.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.fontSize = (Math.random() * 1.5 + 0.8) + 'rem';
+            heart.style.animationDuration = (Math.random() * 8 + 6) + 's';
+            heart.style.animationDelay = (Math.random() * 2) + 's';
+            heartsContainer.appendChild(heart);
+            setTimeout(() => heart.remove(), 16000);
+        }
+
+        setInterval(createFloatingHeart, 800);
+        for (let i = 0; i < 8; i++) setTimeout(createFloatingHeart, i * 300);
+
+        /* ══════════════════════════════════════════════════
+           SPARKLES
+        ══════════════════════════════════════════════════ */
+        const sparklesContainer = document.getElementById('sparkles');
+        function createSparkle() {
+            const sparkle = document.createElement('div');
+            sparkle.className = 'sparkle';
+            sparkle.style.left = Math.random() * 100 + '%';
+            sparkle.style.top = Math.random() * 100 + '%';
+            sparkle.style.animationDelay = Math.random() * 3 + 's';
+            sparkle.style.animationDuration = (Math.random() * 2 + 2) + 's';
+            sparklesContainer.appendChild(sparkle);
+        }
+        for (let i = 0; i < 30; i++) createSparkle();
+
+        /* ══════════════════════════════════════════════════
+           SHAKE ANIMATION (injected dynamically)
+        ══════════════════════════════════════════════════ */
+        const shakeStyle = document.createElement('style');
+        shakeStyle.textContent = `
+            @keyframes shake {
+                0%, 100% { transform: rotate(-0.5deg) translateX(0); }
+                20% { transform: rotate(-0.5deg) translateX(-6px); }
+                40% { transform: rotate(-0.5deg) translateX(6px); }
+                60% { transform: rotate(-0.5deg) translateX(-4px); }
+                80% { transform: rotate(-0.5deg) translateX(4px); }
+            }
+            @keyframes flashOut {
+                from { opacity: 1; }
+                to { opacity: 0; }
+            }
+        `;
+        document.head.appendChild(shakeStyle);
+    </script>
+</body>
+</html>
